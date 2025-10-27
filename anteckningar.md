@@ -87,7 +87,7 @@ I Template:
 
 Vi kan bryta ut föregående exempel så att listan med todos istället laddas i en parent (TodoPage) och förs ner till ett Child (TodoList) som property.
 
-Vi skapar `TodoPage.vue` och för över arraten dit.
+Vi skapar `TodoPage.vue` och för över arrayen dit.
 
 ```vue
 <script setup>
@@ -222,19 +222,52 @@ Vi kan nu skapa ett formulär dit vi kopplar vår nya funktion.
 ```vue
 <template>
   <form @submit.prevent="addTodo">
-      <label for="new-todo">New Todo</label>
-      <input
-        id="new-todo"
-        type="text"
-        placeholder="What needs to be done?"
-        v-model="newTodo"
-      />
-      <button type="submit">Add</button>
+    <label for="new-todo">New Todo</label>
+    <input
+      id="new-todo"
+      type="text"
+      placeholder="What needs to be done?"
+      v-model="newTodo"
+    />
+    <button type="submit">Add</button>
   </form>
 </template>
 ```
 
-- `@submit.prevent`, vanligtvis när man använder formulär brukar man vilja använda sig av exempelvis `e.preventDefault` som man kör i *onsubmit-metoden*. I Vue kan vi istället göra detta direkt i `<form>`-taggen. `@submit.prevent="metod"`
+- `@submit.prevent`, vanligtvis när man använder formulär brukar man vilja använda sig av exempelvis `e.preventDefault` som man kör i _onsubmit-metoden_. I Vue kan vi istället göra detta direkt i `<form>`-taggen. `@submit.prevent="metod"`
 - `v-model`, en av de mest centrala attributen när det kommer till användar-input. Detta är en s.k **Two-way-binder** vilket innebär att det bundna värdet kommer uppdateras automatiskt antingen genom input-fältet eller bakifrån på ett annat ställe, t.ex genom en uppdatering från ett api. I detta fall binder vi input-fältet till vår `ref` `newTodo`.
 
 **Bygg vidare - v-model i komponenter!**
+
+### Null-check
+
+Vi kan använda `v-if="state"` för att _'checka'_ ett state i vår `<template>`. I exemplet kollar vi ifall att vår _todo-lista_ faktiskt är en lista som kan skrivas ut.
+
+```vue
+<template>
+  <div v-if="state.todos?.[0]">
+    <!-- Skriv ut listan t.ex -->
+  </div>
+</template>
+```
+
+## :eyes: Bevaka States - Watch
+
+Vi kan **bevaka** states med hjälp av `watch`, för att följa och ha koll på om ett värde ändras i ett state.
+
+```js
+// Import
+import { watch } from "vue";
+```
+
+I exemplet vill vi skriva ut en konsol-logg varje gång en förändring förs i listan `todos`.
+
+```js
+<script>
+watch(state.todos, (newVal) => {
+    console.log('Todos uppdaterades:', JSON.stringify(newVal, null, 2))
+}, { deep: true })
+</script>
+```
+- `deep`, säger åt oss att inte bara bevaka *listan med Todos* utan **även** värdena i vardera objekt. Det innebär att en `console.log` kommer skrivas ut både när **listan förändras** men **även** om en property hos ett objekt gör det, exempelvis om propertyn `done` ändras från `false` till `true`.
+

@@ -1,6 +1,7 @@
 <script setup>
 import TodoList from '../components/Todo/TodoList.vue';
-import { reactive, ref } from 'vue';
+import { reactive, ref, watch } from 'vue';
+
 let state = reactive({
     todos: [
         { id: 1, text: 'Köpa Mjölk', done: false },
@@ -11,6 +12,12 @@ let state = reactive({
 
 let newTodo = ref("");
 
+
+watch(state.todos, (newVal) => {
+    console.log('Todos uppdaterades:', JSON.stringify(newVal, null, 2))
+}, { deep: true })
+
+
 const toggleTodo = (id) => {
     let todo = state.todos.find(todo => todo.id === id);
     if (todo) {
@@ -20,7 +27,7 @@ const toggleTodo = (id) => {
 }
 
 const addTodo = () => {
-    if(newTodo.value) {
+    if (newTodo.value) {
         state.todos.push({
             id: Date.now(),
             text: newTodo.value,
@@ -48,6 +55,9 @@ const addTodo = () => {
                 <button type="submit">Add</button>
             </div>
         </form>
-        <TodoList :todos="state.todos" @toggle="toggleTodo" />
+        <div v-if="state.todos?.[0]">
+            <TodoList :todos="state.todos" @toggle="toggleTodo" />
+        </div>
     </section>
+
 </template>

@@ -5,6 +5,7 @@ import TodoPage from './pages/TodoPage.vue';
 
 <template>
   <!-- <HelloWorld msg="Hello world!" /> -->
+   <!-- TODO: Implementera Routing -->
   <TodoPage />
 </template>
 
