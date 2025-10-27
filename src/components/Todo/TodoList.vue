@@ -1,4 +1,5 @@
 <script setup>
+import { RouterLink } from 'vue-router';
 defineProps({
     todos: {
         type: Array,
@@ -18,6 +19,9 @@ let emit = defineEmits(['toggle']);
                 <label :for="'todo-check-' + todo.id">
                     {{ todo.text }}
                 </label>
+            </div>
+            <div>
+                <RouterLink :to="'/todo/' + todo.id">Details</RouterLink>
             </div>
         </li>
     </ul>

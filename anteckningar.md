@@ -269,5 +269,221 @@ watch(state.todos, (newVal) => {
 }, { deep: true })
 </script>
 ```
-- `deep`, säger åt oss att inte bara bevaka *listan med Todos* utan **även** värdena i vardera objekt. Det innebär att en `console.log` kommer skrivas ut både när **listan förändras** men **även** om en property hos ett objekt gör det, exempelvis om propertyn `done` ändras från `false` till `true`.
 
+- `deep`, säger åt oss att inte bara bevaka _listan med Todos_ utan **även** värdena i vardera objekt. Det innebär att en `console.log` kommer skrivas ut både när **listan förändras** men **även** om en property hos ett objekt gör det, exempelvis om propertyn `done` ändras från `false` till `true`.
+
+## :star: Routing
+
+Vi kan använda `routing` i Vue precis som i React, i detta fall använder vi `vue-router` och vi kan installera detta genom att köra `npm install vue-router` i **terminalen**.
+
+```
+npm install vue-router
+```
+
+### Konfiguera Routes
+
+Vi kan nu skapa ett separat JS-script för att **konfigurera våra routes**. Vi skapar `configureRoutes.js`.
+
+Vi börjar med att **Importera** `createRouter` och `createWebHistory`.
+
+```js
+import { createRouter, createWebHistory } from "vue-router";
+```
+
+Därefter behöver vi **importera** de sidor vi vill navigera mellan.
+
+```js
+import TodoPage from "../pages/TodoPage.vue";
+import OtherPage from "../pages/OtherPage.vue";
+```
+
+Vi kan nu **bygga** vår **Router** med `createRouter()`.
+
+```js
+const router = createRouter({
+  // Configure History
+  history: createWebHistory(),
+  routes: [
+    // Configure Routes
+    { path: "/", component: TodoPage },
+    { path: "/other", component: OtherPage },
+  ],
+});
+
+export default router;
+```
+
+Slutligen behöver vi **implementera** vår nya **Router** i `main.js` med attributet `use(router)`.
+
+```js
+import router from "./routes/configureRoutes.js";
+createApp(App).use(router).mount("#app");
+```
+
+### Routerview
+
+Vi kan nu börja använda våra **routes**, vi tar oss till `App.vue` för att implemmentera `routerview`.
+
+```jsx
+<script setup>
+import { RouterView } from 'vue-router';
+</script>
+
+<template>
+  <main>
+    <RouterView />
+  </main>
+</template>
+```
+
+- `RouterView`: Här kommer den **valda vyn** att visas.
+
+Låt oss skapa en **navbar** för att navigera mellan två vyer, vi använder oss av `RouterLink`.
+
+```jsx
+<script setup>
+  import {(RouterView, RouterLink)} from 'vue-router'
+</script>
+
+<template>
+  <nav>
+    <RouterLink to="/">Home</RouterLink>
+    <RouterLink to="/other">Other</RouterLink>
+  </nav>
+  <main>
+    <RouterView />
+  </main>
+</template>
+```
+
+Vi kan nu **navigera** mellan **Todo-sidan** och **"otherPage"**.
+
+### Dynamiska Routes
+
+Precis som i react kan vi använda oss av **Dynamiska Routes** och hantera parametrar i vår URL. I följande exempel kommer vi göra en **enkel** lösning där vi väljer en _todo_ från _Todo-listan_ och visar upp den i en ny _Detaljerad Vy_ med hjälp av URL:ens parametrar.
+
+Låt oss skapa en **Ny Route** i `configureRoutes.js`.
+
+```js
+import TodoDetail from "../components/Todo/TodoDetail.vue";
+```
+
+```js
+const router = createRouter({
+  // Configure History
+  history: createWebHistory(),
+  routes: [
+    // Configure Routes
+    { path: "/todo/:id", component: TodoDetail, props: true },
+  ],
+});
+```
+
+- `props: true`, säger tillåter routen att hantera eventuella properties.
+
+I _Todo-listan_ lägger vi till en `RouterLink` som går till detaljsidan med hjälp av den valda parametern.
+
+```jsx
+<RouterLink :to="'/todo/' + todo.id">Details</RouterLink>
+```
+
+**Hela lösningen i `TodoList.vue`:**
+
+```jsx
+<template>
+    <ul>
+        <li v-for="todo in todos" :key="todo.id">
+            <div>
+                <input type="checkbox" :id="'todo-check-' + todo.id" :checked="todo.done" @change="emit('toggle', todo.id)" />
+                <label :for="'todo-check-' + todo.id">
+                    {{ todo.text }}
+                </label>
+            </div>
+            <div>
+                <RouterLink :to="'/todo/' + todo.id">Details</RouterLink>
+            </div>
+        </li>
+    </ul>
+</template>
+```
+
+I `TodoDetail.vue` så kan vi använda våra `props` som vanligt.
+
+```jsx
+<script setup>const props = defineProps(['id']);</script>
+```
+
+Därefter kan vi nå vårt id i `props.id`. I vanliga fall hade vi gjort ett `api-anrop`, hämtat från store eller liknande men i detta korta exempel så använder vi id:et för att hämta rätt _todo_ ifrån en hårdkodad lista.
+
+```jsx
+<script setup>
+  const props = defineProps(['id']);
+let state = reactive({
+    todos: [
+        { id: 1, header: 'Köpa Mjölk', text: 'Köpa Mjölk', done: false },
+        { id: 2, header: 'Lära mig Vue', text: 'Lära mig Vue', done: true },
+        { id: 3, header: 'Hämta mitt spel', text: 'Hämta mitt spel', done: false },
+    ]
+})
+
+let todo = state.todos.filter((todo) => todo.id == props.id)[0];
+</script>
+```
+
+Och vi kan nu skriva ut informationen om vår _valda todo_ i `<template>`:
+
+```jsx
+<template>
+    <section v-if="todo">
+        <header>
+            <h1>{{ todo.header }}</h1>
+            <h2>{{ todo.done ? 'Done' : 'Not done' }}</h2>
+        </header>
+        <article>
+            <p>{{ todo.text }}</p>
+        </article>
+    </section>
+</template>
+```
+
+### Navigera tillbaka
+
+Vi kan även navigera tillbaks till tidigare Route med hjälp av `useRouter`.
+
+VI börjar med att **importera**:
+
+```jsx
+<script setup>
+  import {useRouter} from 'vue-router'; const router = useRouter();
+</script>
+```
+
+Vi kan därefter använda `back()` eller `router.go(-1)` för att backa i navigationen.
+
+**Exempel 1:**
+
+```jsx
+<script setup>
+import { useRouter } from 'vue-router';
+const router = useRouter();
+
+const goBack = () => {
+    router.back();
+}
+</script>
+```
+
+**Exempel 2:**
+
+```jsx
+<script setup>
+import { useRouter } from 'vue-router';
+const router = useRouter();
+
+const goBack = () => {
+    router.go(-1);
+}
+</script>
+```
+
+**TODO: Titta på Store och Api-anrop**

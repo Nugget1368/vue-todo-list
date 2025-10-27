@@ -103,9 +103,18 @@ li div{
   flex-flow: row wrap;
   justify-content: flex-start;
   align-items: stretch;
-  width: 100%;
+  flex: 1;
+  flex-grow: 2;
   text-align: start;
   gap: 1rem;
+  box-sizing: border-box;
+  padding: 0.5rem;
+}
+
+li div:not(:first-child){
+  flex: 1;
+  flex-grow: 1;
+  justify-content: flex-end;
 }
 
 li div > *:not(:first-child){
@@ -158,4 +167,18 @@ input{
   background-color: #1a1a1a;
   font-weight: 500;
   font-size: 1.2rem;
+}
+
+nav{
+  display: flex;
+  flex-flow: row wrap;
+  justify-content: flex-end;
+  align-items: stretch;
+  gap: 1rem;
+  margin-bottom: 1rem;
+  width: 100%;
+}
+
+nav:nth-child(2){
+  justify-content: flex-start;
 }

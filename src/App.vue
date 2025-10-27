@@ -1,12 +1,24 @@
 <script setup>
 import HelloWorld from './components/HelloWorld.vue'
 import TodoPage from './pages/TodoPage.vue';
+import ReturnBtn from './buttons/ReturnBtn.vue';
+import { RouterView, RouterLink } from 'vue-router';
 </script>
 
 <template>
   <!-- <HelloWorld msg="Hello world!" /> -->
-   <!-- TODO: Implementera Routing -->
-  <TodoPage />
+  <!-- TODO: Implementera Routing -->
+  <!-- <TodoPage /> -->
+  <nav>
+    <RouterLink to="/">Home</RouterLink>
+    <RouterLink to="/other">Other</RouterLink>
+  </nav>
+  <nav>
+    <ReturnBtn />
+  </nav>
+  <main>
+    <RouterView />
+  </main>
 </template>
 
 <style scoped>
