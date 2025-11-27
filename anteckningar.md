@@ -272,6 +272,8 @@ watch(state.todos, (newVal) => {
 
 - `deep`, säger åt oss att inte bara bevaka _listan med Todos_ utan **även** värdena i vardera objekt. Det innebär att en `console.log` kommer skrivas ut både när **listan förändras** men **även** om en property hos ett objekt gör det, exempelvis om propertyn `done` ändras från `false` till `true`.
 
+Vi skulle exempelvis kunna skicka ett uppdatering till localStorage varje gång som en _todos_ värde uppdateras.
+
 ## :star: Routing
 
 Vi kan använda `routing` i Vue precis som i React, i detta fall använder vi `vue-router` och vi kan installera detta genom att köra `npm install vue-router` i **terminalen**.
@@ -484,6 +486,56 @@ const goBack = () => {
     router.go(-1);
 }
 </script>
+```
+
+### Best Practices - Named Routes
+
+Att använda sig av _strängar_ kan orsaka problem som exempelvis vid _felstavningar_, speciellt i takt med att applikationen växer. Vi kan använda oss av **Named Routes** för att istället använda oss av _sträng-konstanter_ när vi navigerar.
+
+Vi skapar sträng-konstanter i form av _ENUMS_.
+
+```js
+// routeConstants.js
+export const ROUTE_NAMES = {
+  HOME: "home",
+  ABOUT: "about",
+  LOGIN: "login",
+  PROFILE: "profile",
+};
+```
+
+Vi kan **dessutom** tilldela vardera _route_ sitt egna **namn**, detta gör att vi senare kan _uppdatera_ URL:en utan att riskera att vår applikation _går sönder_. Eftersom vi använder oss av routens namn och inte dess url i koden.
+
+```js
+const router = createRouter({
+  history: createWebHistory(),
+  routes: [
+    { path: "/home", name: "home", component: homeView },
+    { path: "/about", name: "about", component: aboutView },
+    { path: "/login", name: "login", component: loginView },
+    {
+      path: "/profile/:id",
+      name: "profile",
+      component: profileView,
+      props: true,
+    },
+  ],
+});
+```
+
+När vi nu vill navigera till en sida kan vi skriva:
+
+```js
+import {HOME, ABOUT, LOGIN, PROFILE} from "./routeConstants.js"
+import { useRouter } from 'vue-router';
+const router = useRouter();
+
+const Login = () =>{
+  if(true){
+    router.push({name: PROFILE, params {id: 4}})
+  }
+}
+
 ```
 
 **TODO: Titta på Store och Api-anrop**
